@@ -1,12 +1,12 @@
 /* Your Wallet — offline service worker.
-   v1.2.24 stale-version fix (cache v1.2.31): navigations (and index.html) are
+   v1.2.24 stale-version fix (cache v1.2.32): navigations (and index.html) are
    NETWORK-FIRST, so a fresh deploy — and the Google OAuth return,
    which is a navigation — always lands on the current build, never
    on a cached old index. The cache is only the offline fallback.
    Other same-origin assets are stale-while-revalidate. Cross-origin
    requests (Supabase, Worker) are never intercepted.
    Bump CACHE when shipping a new version of the site. */
-var CACHE = 'your-wallet-v1.2.31';
+var CACHE = 'your-wallet-v1.2.32';
 var ASSETS = [
   './',
   './index.html',
