@@ -1,6 +1,6 @@
 /* Your Wallet (public) — offline service worker, cache-first.
    Bump CACHE when shipping a new version of the site. */
-var CACHE = 'your-wallet-v1.2.22';
+var CACHE = 'your-wallet-v1.2.23';
 var ASSETS = [
   './',
   './index.html',
