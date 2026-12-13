@@ -1,12 +1,12 @@
 /* Your Wallet — offline service worker.
-   v1.2.24 stale-version fix (cache v1.2.25): navigations (and index.html) are
+   v1.2.24 stale-version fix (cache v1.2.29): navigations (and index.html) are
    NETWORK-FIRST, so a fresh deploy — and the Google OAuth return,
    which is a navigation — always lands on the current build, never
    on a cached old index. The cache is only the offline fallback.
    Other same-origin assets are stale-while-revalidate. Cross-origin
    requests (Supabase, Worker) are never intercepted.
    Bump CACHE when shipping a new version of the site. */
-var CACHE = 'your-wallet-v1.2.25';
+var CACHE = 'your-wallet-v1.2.29';
 var ASSETS = [
   './',
   './index.html',
@@ -25,12 +25,33 @@ self.addEventListener('install', function (e) {
   );
 });
 
+/* TEST-line cache check (v1.2.27): only OUR old TEST caches are
+   purged on activate — 'your-wallet-vX.Y.Z' with a version above
+   the PUBLIC line's v1.2.3 and below this build. The public
+   v1.2.3 cache (same origin if both lines were ever opened
+   there), older/foreign caches, and any newer cache are NEVER
+   deleted by this worker, and only a purged test-line cache
+   counts as hadOldCache (so a foreign/public cache alone never
+   force-navigates an open page). */
+function isOldTestCache(k) {
+  var m = /^your-wallet-v(\d+)\.(\d+)\.(\d+)$/.exec(k);
+  var cur = /^your-wallet-v(\d+)\.(\d+)\.(\d+)$/.exec(CACHE);
+  if (!m || !cur) return false;
+  var v = [Number(m[1]), Number(m[2]), Number(m[3])];
+  var c = [Number(cur[1]), Number(cur[2]), Number(cur[3])];
+  function cmp(a, b) {
+    for (var i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; }
+    return 0;
+  }
+  return cmp(v, [1, 2, 3]) > 0 && cmp(v, c) < 0;
+}
+
 self.addEventListener('activate', function (e) {
   var hadOldCache = false;
   e.waitUntil(
     caches.keys().then(function (keys) {
-      hadOldCache = keys.some(function (k) { return k !== CACHE; });
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+      hadOldCache = keys.some(isOldTestCache);
+      return Promise.all(keys.filter(isOldTestCache)
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
       .then(function () {
